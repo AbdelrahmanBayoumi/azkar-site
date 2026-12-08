@@ -1,0 +1,230 @@
+---
+const { variant = 'legal' } = Astro.props;
+// The logo scrolls to the top on the page it is already on, and goes home from
+// anywhere else, so it never reloads the page it is sitting on.
+const logoHref = variant === 'home' ? '#top' : '/';
+---
+
+{
+  variant === 'home' && (
+    <nav class="navbar" dir="rtl">
+          <ul id="navbar-menu">
+            <li class="navbar-logo">
+              <a href={logoHref} data-track="Home" data-scroll={variant === 'home' ? 'top' : undefined}>
+                <span class="site-logo">أذكار</span>
+              </a>
+            </li>
+            <li class="navbar-toggle">
+              <button type="button" class="navbar-toggle-button" aria-label="القائمة" aria-expanded="false" aria-controls="navbar-menu">
+                <svg viewBox="0 0 100 80" style="fill: white" width="40" height="30">
+                  <rect width="100" height="15"></rect>
+                  <rect y="30" width="100" height="15"></rect>
+                  <rect y="60" width="100" height="15"></rect>
+                </svg>
+              </button>
+            </li>
+            <li class="navbar-links">
+              <a href="#features" data-track="features" data-scroll="features">
+                المميزات
+              </a>
+            </li>
+            <li class="navbar-links animated-border-fill-button">
+              <a href="/design/" data-track="design">
+                تصميمات
+                <svg viewBox="0 0 200 40" fill="none" preserveAspectRatio="none">
+                  <rect
+                    vector-effect="non-scaling-stroke"
+                    x="0.5"
+                    y="0.5"
+                    width="199"
+                    height="39"
+                    rx="9.5"
+                    stroke="#5296cf"
+                    stroke-dasharray="460"
+                    stroke-dashoffset="460"
+                    stroke-width="3"
+                  />
+                </svg>
+              </a>
+            </li>
+            <li class="navbar-links">
+              <a href="#contact" data-track="contact" data-scroll="contact">
+                تواصل معنا
+              </a>
+            </li>
+            <li class="navbar-links" style="padding: 5px 10px">
+              <a
+                data-track="facebook"
+                class="hbox justify-content-center"
+                href="https://www.facebook.com/azkar.application"
+                target="_blank"
+              >
+                <img
+                  src="/assets/images/facebook.svg"
+                  alt="فيسبوك"
+                  loading="lazy"
+                  style="height: 35px"
+                />
+              </a>
+            </li>
+            <li class="navbar-links navbar-img">
+              <a aria-label="GitHub"
+                data-track="github"
+                class="hbox justify-content-center"
+                href="https://github.com/AbdelrahmanBayoumi/Azkar-App"
+                target="_blank"
+              >
+                <i class="icon-github"></i>
+              </a>
+            </li>
+            <li class="navbar-links download-button">
+              <a href="#download" data-track="download" data-scroll="download" dir="auto">
+                تحميل
+                <i style="padding-right: 10px; font-size: 25px" class="icon-download"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+  )
+}
+{
+  variant === 'legal' && (
+    <nav class="navbar" dir="rtl">
+          <ul id="navbar-menu">
+            <li class="navbar-logo">
+              <a href={logoHref} data-track="Home" data-scroll={variant === 'home' ? 'top' : undefined}>
+                <span class="site-logo">أذكار</span>
+              </a>
+            </li>
+            <li class="navbar-toggle">
+              <button type="button" class="navbar-toggle-button" aria-label="القائمة" aria-expanded="false" aria-controls="navbar-menu">
+                <svg viewBox="0 0 100 80" style="fill: white" width="40" height="30">
+                  <rect width="100" height="15"></rect>
+                  <rect y="30" width="100" height="15"></rect>
+                  <rect y="60" width="100" height="15"></rect>
+                </svg>
+              </button>
+            </li>
+            <li class="navbar-links">
+              <a href={logoHref} data-track="Home">الصفحة الرئيسية</a>
+            </li>
+            <li class="navbar-links">
+              <a href="/#contact" data-track="Home#contact">تواصل معنا</a>
+            </li>
+            <li class="navbar-links">
+              <a href="/design/" data-track="design">تصميمات</a>
+            </li>
+            <li class="navbar-links" style="padding: 5px 10px">
+              <a
+                data-track="facebook"
+                class="hbox justify-content-center"
+                href="https://www.facebook.com/azkar.application"
+                target="_blank"
+              >
+                <img
+                  src="/assets/images/facebook.svg"
+                  alt="فيسبوك"
+                  loading="lazy"
+                  style="height: 35px"
+                />
+              </a>
+            </li>
+            <li class="navbar-links navbar-img">
+              <a aria-label="GitHub"
+                data-track="github"
+                class="hbox justify-content-center"
+                href="https://github.com/AbdelrahmanBayoumi/Azkar-App"
+                target="_blank"
+              >
+                <i class="icon-github"></i>
+              </a>
+            </li>
+            <li class="navbar-links download-button">
+              <a href="/#download" data-track="download" dir="auto">
+                تحميل
+                <i style="padding-right: 10px; font-size: 25px" class="icon-download"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+  )
+}
+{
+  variant === 'design' && (
+    <nav class="navbar" dir="rtl">
+          <ul id="navbar-menu">
+            <li class="navbar-logo">
+              <a href={logoHref} data-track="Home" data-scroll={variant === 'home' ? 'top' : undefined}>
+                <span class="site-logo">أذكار</span>
+              </a>
+            </li>
+            <li class="navbar-toggle">
+              <button type="button" class="navbar-toggle-button" aria-label="القائمة" aria-expanded="false" aria-controls="navbar-menu">
+                <svg viewBox="0 0 100 80" style="fill: white" width="40" height="30">
+                  <rect width="100" height="15"></rect>
+                  <rect y="30" width="100" height="15"></rect>
+                  <rect y="60" width="100" height="15"></rect>
+                </svg>
+              </button>
+            </li>
+            <li class="navbar-links">
+              <a href={logoHref} data-track="Home">الصفحة الرئيسية</a>
+            </li>
+            <li class="navbar-links">
+              <a href="/#contact" data-track="Home#contact">تواصل معنا</a>
+            </li>
+            <li class="navbar-links navbar-img">
+              <a aria-label="GitHub"
+                data-track="github"
+                class="hbox justify-content-center"
+                href="https://github.com/AbdelrahmanBayoumi/Azkar-App"
+                target="_blank"
+              >
+                <i class="icon-github"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+  )
+}
+{
+  variant === 'article' && (
+    <nav class="navbar" dir="rtl">
+          <ul id="navbar-menu">
+            <li class="navbar-logo">
+              <a href={logoHref} data-track="Home" data-scroll={variant === 'home' ? 'top' : undefined}>
+                <span class="site-logo">أذكار</span>
+              </a>
+            </li>
+            <li class="navbar-toggle">
+              <button type="button" class="navbar-toggle-button" aria-label="القائمة" aria-expanded="false" aria-controls="navbar-menu">
+                <svg viewBox="0 0 100 80" style="fill: white" width="40" height="30">
+                  <rect width="100" height="15"></rect>
+                  <rect y="30" width="100" height="15"></rect>
+                  <rect y="60" width="100" height="15"></rect>
+                </svg>
+              </button>
+            </li>
+            <li class="navbar-links">
+              <a href={logoHref} data-track="Home">الصفحة الرئيسية</a>
+            </li>
+            <li class="navbar-links">
+              <a href="/design/" data-track="design">تصميمات</a>
+            </li>
+            <li class="navbar-links">
+              <a href="/#contact" data-track="Home#contact">تواصل معنا</a>
+            </li>
+            <li class="navbar-links navbar-img">
+              <a aria-label="GitHub"
+                data-track="github"
+                class="hbox justify-content-center"
+                href="https://github.com/AbdelrahmanBayoumi/Azkar-App"
+                target="_blank"
+              >
+                <i class="icon-github"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+  )
+}

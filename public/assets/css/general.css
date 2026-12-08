@@ -1,0 +1,581 @@
+/* --- Cairo Font Import --- */
+
+/* @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap"); */
+
+/* cairo-600 - latin_arabic */
+
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 600;
+  src: url('../fonts/cairo-v10-latin_arabic-600.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* cairo-700 - latin_arabic */
+
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 700;
+  src: url('../fonts/cairo-v10-latin_arabic-700.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Cairo's line box is 187.4% of the font size (ascent 130.3%, descent 57.1%) while
+   Arial's is 117%, so every block of text grew when the webfont arrived and the
+   article page shifted by 0.24 on a slow connection. These overrides give the
+   fallback Cairo's vertical metrics and match its glyph widths, so the swap no
+   longer moves anything. Measured against the same Arabic sample in both fonts. */
+@font-face {
+  font-family: 'Cairo Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('DejaVu Sans');
+  font-weight: 400 600;
+  ascent-override: 130.3%;
+  descent-override: 57.1%;
+  line-gap-override: 0%;
+  size-adjust: 100.7%;
+}
+
+@font-face {
+  font-family: 'Cairo Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('DejaVu Sans Bold');
+  font-weight: 700;
+  ascent-override: 130.3%;
+  descent-override: 57.1%;
+  line-gap-override: 0%;
+  size-adjust: 106.3%;
+}
+
+/* --- Icons Font Import ---- */
+
+@font-face {
+  font-family: 'icomoon';
+  src: url('../fonts/icon/icomoon.woff?420i43') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+[class^='icon-'],
+[class*=' icon-'] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'icomoon' !important;
+  /* speak: never; */
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  /* Enable Ligatures ================ */
+  letter-spacing: 0;
+  -webkit-font-feature-settings: 'liga';
+  -moz-font-feature-settings: 'liga=1';
+  -moz-font-feature-settings: 'liga';
+  -ms-font-feature-settings: 'liga' 1;
+  font-feature-settings: 'liga';
+  -webkit-font-variant-ligatures: discretionary-ligatures;
+  font-variant-ligatures: discretionary-ligatures;
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-sound-alt:before {
+  content: '\e903';
+}
+
+.icon-speaker:before {
+  content: '\e903';
+}
+
+.icon-volume:before {
+  content: '\e903';
+}
+
+.icon-location:before {
+  content: '\e904';
+}
+
+.icon-map-marker:before {
+  content: '\e904';
+}
+
+.icon-marker:before {
+  content: '\e904';
+}
+
+.icon-pin:before {
+  content: '\e904';
+}
+
+.icon-cog:before {
+  content: '\e905';
+}
+
+.icon-gear:before {
+  content: '\e905';
+}
+
+.icon-preferences:before {
+  content: '\e905';
+}
+
+.icon-settings:before {
+  content: '\e905';
+}
+
+.icon-generate:before {
+  content: '\e905';
+}
+
+.icon-control:before {
+  content: '\e905';
+}
+
+.icon-options:before {
+  content: '\e905';
+}
+
+.icon-github:before {
+  content: '\e906';
+}
+
+.icon-brand:before {
+  content: '\e906';
+}
+
+.icon-octacat:before {
+  content: '\e906';
+}
+
+.icon-social:before {
+  content: '\e906';
+}
+
+.icon-clock:before {
+  content: '\e94e';
+}
+
+.icon-arrow-down-circle:before {
+  content: '\e907';
+}
+
+.icon-windows:before {
+  content: '\e901';
+}
+
+.icon-download:before {
+  content: '\e902';
+}
+
+.icon-check-circle:before {
+  content: '\e900';
+}
+
+/* ============================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Cairo', 'Cairo Fallback', 'Arial', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:root {
+  --bg-color: #f5f7fe;
+  --light-blue: #5296cf;
+  --dark-primary: #33485d;
+  --bg-color: #f5f7fe;
+  --green: #1d8538;
+  --green-dark: #17692c;
+  --teal: #20c997;
+}
+
+body {
+  background-color: var(--bg-color);
+  /* Sticky footer: the page column fills the viewport and main grows into the
+     leftover space, so a page shorter than the screen keeps its footer at the
+     bottom edge instead of leaving a strip of background below it. 100dvh
+     follows the mobile URL bar as it shows and hides; 100vh is the fallback. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Grows to fill the page, never shrinks, so long pages scroll as before. */
+main {
+  flex: 1 0 auto;
+}
+
+/* -- General Classes */
+
+.vbox {
+  display: flex;
+  flex-direction: column;
+}
+
+.hbox {
+  display: flex;
+  flex-direction: row;
+}
+
+.justify-content-center {
+  justify-content: center;
+}
+
+.align-items-center {
+  align-items: center;
+}
+
+.g-10 {
+  gap: 10px;
+}
+
+.g-20 {
+  gap: 20px;
+}
+
+/* === ScrollBar === */
+
+/* width */
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Track */
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+/* Handle */
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  /* border-radius: 5px */
+}
+
+/* Handle on hover */
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* ------ NavBar ------ */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.26);
+  z-index: 1000;
+  /* transition: all ease 0.5s; */
+}
+
+.navbar ul {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  background-color: var(--dark-primary);
+  color: white;
+  gap: 5px;
+  padding: 5px 30px 5px 10px;
+}
+
+.navbar li {
+  align-self: center;
+  list-style-type: none;
+  user-select: none;
+}
+
+.navbar a {
+  text-decoration: none;
+  color: white;
+}
+
+.navbar-logo {
+  flex: 1;
+  font-size: 2rem;
+  font-weight: bold;
+  user-select: none;
+  cursor: pointer;
+}
+
+.navbar-logo .site-logo {
+  display: inline-block;
+  font-size: 2rem;
+}
+
+.navbar-toggle {
+  display: none;
+  cursor: pointer;
+}
+
+.navbar-links {
+  position: relative;
+  padding: 7px 20px;
+  cursor: pointer;
+  transition: all ease 0.3s;
+}
+
+/* The nav items are real links. The anchor is stretched back over the padding
+   of its item, so the whole item stays clickable and the focus ring wraps what
+   a visitor sees, while the item keeps the box it always had. */
+.navbar-links > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The anchor's box is the item's content box. The overlay stretches the
+   clickable area over the item's padding without a negative margin, which
+   used to pull the first and last items past the viewport and give the page
+   a horizontal scrollbar. */
+.navbar-links > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.navbar a:focus-visible,
+.navbar-toggle-button:focus-visible {
+  outline: 3px solid #ffbf47;
+  outline-offset: 2px;
+}
+
+.navbar-toggle-button {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.navbar-links:hover {
+  background-color: var(--light-blue);
+  border-radius: 10px;
+}
+
+.navbar-img img {
+  width: 30px;
+  height: 30px;
+  /* filter: invert(1); */
+}
+
+.navbar-img i {
+  font-size: 30px;
+}
+
+.download-button {
+  text-align: center;
+  user-select: none;
+  color: #fff;
+  background-color: #5296cf85;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+}
+
+.lang {
+  background-color: #2737488a;
+  border-radius: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+/* --- Buttons --- */
+
+.btn {
+  display: inline-block;
+  font-weight: 400;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  border: 1 px solid transparent;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  transition:
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
+}
+
+.btn-primary {
+  color: #fff;
+  background-color: #1b74e0;
+  border-color: #1b74e0;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background-color: #155cb4;
+  border-color: #155cb4;
+}
+
+/* --- popup modal --- */
+
+/* The Modal (background) */
+
+.modal {
+  display: none;
+  /* Hidden by default */
+  position: fixed;
+  /* Stay in place */
+  z-index: 1200;
+  /* Sit on top */
+  padding-top: 100px;
+  /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%;
+  /* Full width */
+  height: 100%;
+  /* Full height */
+  overflow: auto;
+  /* Enable scroll if needed */
+  background-color: rgb(0, 0, 0);
+  /* Fallback color */
+  background-color: rgba(0, 0, 0, 0.9);
+  /* Black w/ opacity */
+}
+
+/* Modal Content (image) */
+
+.modal-content {
+  margin: auto;
+  display: block;
+  width: 80%;
+  max-width: 600px;
+}
+
+/* Caption of Modal Image */
+
+#caption {
+  margin: auto;
+  display: block;
+  width: 80%;
+  max-width: 700px;
+  text-align: center;
+  color: #ccc;
+  padding: 10px 0;
+  /* height: 150px; */
+}
+
+#caption a {
+  color: #fff;
+}
+
+/* Add Animation */
+
+.modal-content,
+#caption {
+  -webkit-animation-name: zoom;
+  -webkit-animation-duration: 0.6s;
+  animation-name: zoom;
+  animation-duration: 0.6s;
+}
+
+@-webkit-keyframes zoom {
+  from {
+    -webkit-transform: scale(0);
+  }
+  to {
+    -webkit-transform: scale(1);
+  }
+}
+
+@keyframes zoom {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* The Close Button */
+
+.close {
+  position: absolute;
+  top: 15px;
+  right: 35px;
+  color: #f1f1f1;
+  font-size: 40px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.close:hover,
+.close:focus {
+  color: #bbb;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .modal-content {
+    width: 90%;
+  }
+}
+
+@media (max-width: 690px) {
+  .navbar ul {
+    flex-wrap: wrap;
+    padding: 5px 20px 5px 20px;
+    gap: 10px;
+  }
+  .navbar-toggle {
+    display: flex;
+  }
+  .navbar-links {
+    display: none;
+    width: 100%;
+    text-align: center;
+  }
+  .active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lang.active {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+.animated-border-fill-button {
+  position: relative;
+}
+
+.animated-border-fill-button svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.animated-border-fill-button rect {
+  animation: button-border 5s infinite both;
+}
+
+@keyframes button-border {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

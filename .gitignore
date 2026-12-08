@@ -64,3 +64,20 @@ node_modules/
 
 # dotenv environment variables file
 .env
+
+# Astro
+dist/
+.astro/
+
+# Generated image variants
+public/design/**/*.webp
+public/design/**/*.avif
+# png cache
+.cache/
+
+# Playwright
+test-results/
+playwright-report/
+# Lighthouse CI
+.lighthouseci/
+public/design/**/*-q92.jpg

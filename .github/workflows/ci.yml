@@ -1,0 +1,60 @@
+name: CI
+
+# Pull requests had no checks at all: the Pages workflow is manual only, so a
+# change could only be judged by running everything locally.
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # The oxipng cache is keyed by the PNG's own content hash, so a partial
+      # restore is always safe: a run that changes one image keeps the rest.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/png
+          key: png-v2-${{ hashFiles('public/design/images/**/*.png', 'scripts/optimize-png.mjs', 'scripts/lib/png-cache.mjs') }}
+          restore-keys: |
+            png-v2-
+      # The AVIF and WebP variants and the q92 JPG downloads are the expensive
+      # part of the build. They are skipped only when they look newer than their
+      # source, and a restored cache carries the mtimes it was saved with, so
+      # the step below marks them fresh. This entry is an exact source match
+      # only: a partial restore could hand back a variant of an older image.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            public/design/**/*.avif
+            public/design/**/*.webp
+            public/design/**/*-q92.jpg
+          key: derivatives-v1-${{ hashFiles('public/design/**/*.png', 'public/design/**/*.jpg', 'scripts/optimize-images.mjs', 'scripts/jpg-downloads.mjs') }}
+      - name: Treat restored image variants as fresh
+        run: find public/design \( -name '*.avif' -o -name '*.webp' -o -name '*-q92.jpg' \) -exec touch {} +
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm run qa
+      # Every PNG the site offers for download has to be there, in the size the
+      # design data promises. The Firebase deploy ran this; the checks job did
+      # not, so a broken download link could reach master.
+      - run: npm run check:downloads
+      # Browser smoke tests for the popup, its zoom and the background
+      # switcher. They run against the build, not the source.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      # Metric budgets rather than a score: three runs per page, judged on the
+      # median, so a slow page fails the build even if the score looks fine.
+      - run: npm run lighthouse
