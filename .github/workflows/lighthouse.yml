@@ -1,0 +1,42 @@
+name: Lighthouse
+
+# The perf budgets used to gate every push and every PR, and cost about four of
+# the six minutes a CI run took. They now run once a night and on demand, so a
+# push stays fast and a regression still surfaces within a day.
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Same caches as the checks job, so the build here is warm and the run
+      # measures the pages rather than re-encoding images.
+      - uses: actions/cache@v6
+        with:
+          path: .cache/png
+          key: png-v2-${{ hashFiles('public/design/images/**/*.png', 'scripts/optimize-png.mjs', 'scripts/lib/png-cache.mjs') }}
+          restore-keys: |
+            png-v2-
+      - uses: actions/cache@v6
+        with:
+          path: |
+            public/design/**/*.avif
+            public/design/**/*.webp
+            public/design/**/*-q92.jpg
+          key: derivatives-v1-${{ hashFiles('public/design/**/*.png', 'public/design/**/*.jpg', 'scripts/optimize-images.mjs', 'scripts/jpg-downloads.mjs') }}
+      - name: Treat restored image variants as fresh
+        run: find public/design \( -name '*.avif' -o -name '*.webp' -o -name '*-q92.jpg' \) -exec touch {} +
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lighthouse
