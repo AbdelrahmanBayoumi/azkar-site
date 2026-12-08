@@ -1,0 +1,232 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DesignImage from '../../../components/DesignImage.astro';
+import Navbar from '../../../components/Navbar.astro';
+import Footer from '../../../components/Footer.astro';
+import { byDataOrder, designDescription, designDir, designPageTitle, designPath, designTitle, pngOf } from '../../../lib/design';
+import { imageSize } from '../../../lib/imageSize';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { SITE } from '../../../lib/site';
+import pngSizesJson from '../../../data/png-sizes.json';
+
+export async function getStaticPaths() {
+  const designs = byDataOrder(await getCollection('designs'));
+  return designs.map((design, i) => ({
+    params: { id: design.id },
+    props: { design, prev: designs[i - 1], next: designs[i + 1] }
+  }));
+}
+
+const { design, prev, next } = Astro.props;
+const t0 = design.data.tags[0];
+const all = byDataOrder(await getCollection('designs'));
+const related = [
+  ...all.filter((d) => d.id !== design.id && d.data.tags[0] === t0),
+  ...all.filter((d) => d.id !== design.id && d.data.tags[0] !== t0)
+].slice(0, 6);
+const { images, thumbnailALT, tags } = design.data;
+const dirPath = designDir(design.id);
+// Real byte sizes for the download choices, so the label says what it costs
+// instead of promising "high quality" and leaving people to guess.
+const fileSize = (urlPath: string) => {
+  try {
+    return statSync(join(process.cwd(), 'public', urlPath)).size;
+  } catch {
+    return 0;
+  }
+};
+const sizeLabel = (bytes: number) =>
+  bytes >= 1048576
+    ? `${(bytes / 1048576).toFixed(1)} م.ب`
+    : `${Math.round(bytes / 1024)} ك.ب`;
+const q92Of = (urlPath: string) => urlPath.replace(/\.jpg$/, '-q92.jpg');
+const jpgBytes = (img: string) => fileSize(q92Of(dirPath + img));
+// The PNG in dist/ is recompressed by scripts/optimize-png.mjs, so its label
+// comes from the published size in src/data/png-sizes.json, not from the
+// source in public/, which is up to a few hundred KB larger. The JPG is copied
+// out as it was built, so its own size is already the served one.
+const pngSizes = pngSizesJson as Record<string, number>;
+const pngBytes = (img: string) => {
+  const urlPath = pngOf(dirPath + img);
+  return pngSizes[urlPath] ?? fileSize(urlPath);
+};
+const pngSizeOf = (urlPath: string) => sizeLabel(pngSizes[urlPath] ?? fileSize(urlPath));
+const pngPath = pngOf(dirPath + images[0]);
+const pngSize = pngSizeOf(pngPath);
+const jpgSize = sizeLabel(jpgBytes(images[0]));
+// The primary button is the smaller file. A lossy JPG that came out bigger
+// than the PNG beside it (001 background 2: 60 KB against 47 KB) must not be
+// the one we push; the comparison is the same one post.js repeats when the
+// visitor switches background, so both start from the real bytes.
+const firstJpgBytes = jpgBytes(images[0]);
+const firstPngBytes = pngBytes(images[0]);
+const jpgFirst = firstJpgBytes <= firstPngBytes;
+const jpgClass = `dp-btn ${jpgFirst ? 'dp-btn-primary' : 'dp-btn-secondary'}`;
+const pngClass = `dp-btn ${jpgFirst ? 'dp-btn-secondary' : 'dp-btn-primary'}`;
+const path = designPath(design.id);
+const title = designTitle(thumbnailALT, design.data.pageTitle);
+// The hero is the largest thing on the page. Preloading it with the same
+// candidate list the <picture> offers lets it start with the stylesheets
+// instead of waiting for the parser to reach it below the header.
+const heroSizes = '(min-width: 760px) 704px, calc(100vw - 56px)';
+const heroSrc = dirPath + images[0];
+const heroWidth = (await imageSize(heroSrc)).width;
+const heroBase = heroSrc.replace(/\.jpg$/, '');
+const heroWidths = [480, 720, heroWidth]
+  .filter((w) => w <= heroWidth)
+  .filter((w, i, all) => all.indexOf(w) === i);
+const preloadImage = `${heroBase}-480.avif`;
+const preloadImageSrcset = heroWidths
+  .map((w) => `${heroBase}${w === heroWidth ? '' : `-${w}`}.avif ${w}w`)
+  .join(', ');
+---
+
+<BaseLayout
+  title={designPageTitle(thumbnailALT, design.data.pageTitle)}
+  description={designDescription(thumbnailALT, tags[0])}
+  canonical={path}
+  ogType="article"
+  ogTitle={`${title} | تصميم إسلامي`}
+  ogImage={`/assets/og/${design.id}.jpg`}
+  ogImageAlt={thumbnailALT}
+  ogImageWidth="1200"
+  ogImageHeight="630"
+  preloadImage={preloadImage}
+  preloadImageSrcset={preloadImageSrcset}
+  preloadImageSizes={heroSizes}
+  ld={{
+    '@context': 'https://schema.org',
+    '@type': 'ImageGallery',
+    '@id': `${SITE}${path}#webpage`,
+    url: SITE + path,
+    name: title,
+    inLanguage: 'ar',
+    keywords: tags.join(', '),
+    isPartOf: { '@type': 'WebSite', '@id': `${SITE}/#website` },
+    image: images.map((img) => ({
+      '@type': 'ImageObject',
+      contentUrl: SITE + dirPath + img,
+      caption: thumbnailALT,
+      inLanguage: 'ar'
+    }))
+  }}
+  breadcrumbs={[
+    { name: 'تصميمات', path: '/design/' },
+    { name: title, path }
+  ]}
+  css={['general', 'page', 'design', 'design-page']}
+>
+  <Navbar variant="article" />
+  <header class="dp-header">
+    <nav class="dp-crumbs" dir="rtl" aria-label="مسار التصفح">
+      <a href="/design/">تصميمات</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{tags[0]}</span>
+    </nav>
+    <h1 dir="auto">{title}</h1>
+  </header>
+  <main class="dp-main" dir="rtl">
+    <figure class="dp-card">
+      <div class="dp-hero">
+        <DesignImage
+          id="dpHero"
+          class="dp-img"
+          src={dirPath + images[0]}
+          alt={thumbnailALT}
+          sizes="(min-width: 760px) 704px, calc(100vw - 56px)"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      {
+        images.length > 1 && (
+          <p class="dp-caption" id="dpCaption" aria-live="polite">
+            الخلفية 1 من {images.length}
+          </p>
+        )
+      }
+      <div class="dp-actions">
+        <a id="dpDownloadJpg" class={jpgClass} href={q92Of(dirPath + images[0])} download>
+          <span aria-hidden="true">⬇️</span> تحميل JPG
+          <span class="dp-size" id="dpJpgSize">{jpgSize}</span>
+        </a>
+        <a id="dpDownload" class={pngClass} href={pngOf(dirPath + images[0])} download>
+          <span aria-hidden="true">⬇️</span> تحميل PNG
+          <span class="dp-size" id="dpPngSize">{pngSize}</span>
+        </a>
+        <button class="dp-btn dp-share" type="button" data-title={title}>
+          <span aria-hidden="true">🔗</span> <span class="dp-share-label">مشاركة</span>
+        </button>
+      </div>
+    </figure>
+    {
+      images.length > 1 && (
+        <section class="dp-variants" aria-labelledby="dp-var-h">
+          <h2 id="dp-var-h">كل الخلفيات ({images.length})</h2>
+          <ul>
+            {images.map((img, i) => (
+              <li>
+                <button
+                  type="button"
+                  class="dp-thumb"
+                  data-index={i}
+                  data-jpg={dirPath + img}
+                  data-q92={q92Of(dirPath + img)}
+                  data-q92-size={sizeLabel(jpgBytes(img))}
+                  data-q92-bytes={jpgBytes(img)}
+                  data-png={pngOf(dirPath + img)}
+                  data-png-size={pngSizeOf(pngOf(dirPath + img))}
+                  data-png-bytes={pngBytes(img)}
+                  data-alt={i === 0 ? thumbnailALT : `${thumbnailALT} (${i + 1}/${images.length})`}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                >
+                  <DesignImage
+                    thumb
+                    src={dirPath + img}
+                    alt=""
+                    sizes="(min-width: 760px) 355px, calc(50vw - 30px)"
+                    loading="lazy"
+                  />
+                  <span class="dp-thumb-label">الخلفية {i + 1}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <ul class="dp-tags" aria-label="التصنيفات">
+      {tags.map((t) => <li>{t}</li>)}
+    </ul>
+    <nav class="dp-pn" aria-label="التصميم السابق والتالي">
+      {prev ? <a rel="prev" href={designPath(prev.id)}>→ السابق</a> : <span />}
+      <a href="/design/">كل التصميمات</a>
+      {next ? <a rel="next" href={designPath(next.id)}>التالي ←</a> : <span />}
+    </nav>
+    <section class="dp-related" aria-labelledby="dp-rel-h">
+      <h2 id="dp-rel-h">تصميمات أخرى</h2>
+      <ul>
+        {
+          related.map((d) => (
+            <li>
+              <a href={designPath(d.id)}>
+                <DesignImage
+                  thumb
+                  src={designDir(d.id) + d.data.thumbnail}
+                  alt={d.data.thumbnailALT}
+                  sizes="(min-width: 760px) 350px, calc(50vw - 20px)"
+                  loading="lazy"
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+  <Footer />
+  <script is:inline src="/assets/js/general.js"></script>
+  <script is:inline src="/assets/js/post.js"></script>
+</BaseLayout>

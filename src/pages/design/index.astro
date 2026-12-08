@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/Navbar.astro';
+import DesignImage from '../../components/DesignImage.astro';
+import Footer from '../../components/Footer.astro';
+import { getCollection } from 'astro:content';
+import { byDataOrder, designDir } from '../../lib/design';
+import { TAG_FILTERS, assertKnownTags } from '../../lib/tags';
+import { SITE } from '../../lib/site';
+import { imageSize } from '../../lib/imageSize';
+
+const articles = await getCollection('articles');
+const designs = byDataOrder(await getCollection('designs'));
+const imageLd = designs.flatMap(({ id, data }) =>
+  data.images.map((img) => ({
+    '@type': 'ImageObject',
+    contentUrl: `${SITE}${designDir(id)}${img}`,
+    thumbnailUrl: `${SITE}${designDir(id)}${data.thumbnail}`,
+    caption: data.thumbnailALT,
+    inLanguage: 'ar'
+  }))
+);
+assertKnownTags([...articles, ...designs].flatMap(({ data }) => data.tags));
+const tagChips = [{ label: 'الكل', value: '' }, ...TAG_FILTERS.map((tag) => ({ label: tag, value: tag }))];
+// The modal builds its own srcset, so it needs the real width of every image:
+// the fixed 480w/720w/1080w descriptors it used to write were wrong for the
+// 540px thumbnails and for the 1620px designs.
+const posts = [];
+for (const { id, data } of designs) {
+  const dirPath = designDir(id);
+  const imageWidths = [];
+  for (const image of data.images) imageWidths.push((await imageSize(`${dirPath}${image}`)).width);
+  posts.push({ id, ...data, dirPath, imageWidths });
+}
+const clientData = {
+  ARTICLES: articles.map(({ data }) => ({
+    title: data.cardTitle,
+    thumbnail: data.thumbnail,
+    thumbnailALT: data.thumbnailALT,
+    url: data.url,
+    tags: data.tags
+  })),
+  POSTS: posts
+};
+---
+
+<BaseLayout
+  title={"تصميمات إسلامية وبطاقات دعوية | Azkar Designs"}
+  description={"تصميمات إسلامية تتضمن آيات قرآنية وأحاديث نبوية وسنن وأذكار، مع صور جاهزة للمشاركة والتحميل."}
+  keywords={"تصميمات إسلامية, صور أذكار, بطاقات دعوية, آيات قرآنية, سنن نبوية, أحاديث نبوية, Azkar Designs"}
+  author={"Abdelrahman Bayoumi"}
+  canonical={"/design/"}
+  ogType={"website"}
+  ogTitle={"تصميمات إسلامية وبطاقات دعوية | Azkar Designs"}
+  ogImage={"/assets/images/og-image.png"}
+  ogImageAlt={"تصميمات إسلامية - Azkar Designs"}
+  ld={{"@context": "https://schema.org", "@type": "CollectionPage", "@id": `${SITE}/design/#webpage`, "url": `${SITE}/design/`, "name": "تصميمات إسلامية وبطاقات دعوية | Azkar Designs", "description": "تصميمات إسلامية تتضمن آيات قرآنية وأحاديث نبوية وسنن وأذكار، مع صور جاهزة للمشاركة والتحميل.", "inLanguage": "ar", "isPartOf": {"@type": "WebSite", "@id": `${SITE}/#website`}, "hasPart": [{"@type": "WebPage", "url": `${SITE}/design/فضل_الصلاة_على_النبي/`, "name": "فضل الصلاة على النبي ﷺ"}, {"@type": "WebPage", "url": `${SITE}/design/rainAndWindSunnah/`, "name": "سنن المطر والريح"}]}}
+  breadcrumbs={[{ name: 'تصميمات', path: '/design/' }]}
+  extraLd={[{ '@context': 'https://schema.org', '@graph': imageLd }]}
+  css={["general", "page", "design"]}
+>
+    <Navbar variant="design" />
+    <header>
+      <h1 dir="auto">تصميمات إسلامية <span style="white-space: nowrap">- <span dir="ltr">Designs</span></span></h1>
+    </header>
+    <main>
+      <div class="tags-container" dir="rtl">
+        {
+          tagChips.map((chip, i) => (
+            <button
+              type="button"
+              class="tag"
+              data-tag={chip.value}
+              id={i === 0 ? 'allTags' : undefined}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              {chip.label}
+            </button>
+          ))
+        }
+      </div>
+      <hr />
+      <div id="articles" class="articles">
+        {
+          articles.map(({ data }, i) => (
+            <a href={data.url} data-tags={data.tags.join('|')}>
+              <article>
+                {data.cardTitle && <h3>{data.cardTitle}</h3>}
+                <DesignImage
+                  src={data.thumbnail}
+                  alt={data.thumbnailALT}
+                  class="img-thumbnail"
+                  sizes="(max-width: 759px) calc(100vw - 80px), 350px"
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                  thumb
+                />
+              </article>
+            </a>
+          ))
+        }
+        {
+          designs.map(({ id, data }, i) => (
+            <article data-tags={data.tags.join('|')}>
+              <a class="design-card" href={`/design/post/${id}/`} data-zoom-id={id}>
+                <DesignImage
+                  src={designDir(id) + data.thumbnail}
+                  thumb
+                  class="img-thumbnail opacity-hover"
+                  sizes="(max-width: 759px) calc(100vw - 80px), 350px"
+                  loading={i + articles.length < 2 ? 'eager' : 'lazy'}
+                  alt={data.thumbnailALT}
+                />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </main>
+    <!-- The Modal -->
+    <div id="modal" class="modal">
+      <span id="closeModelButton" class="close">&times;</span>
+      <div class="modal-content">
+        <div class="slides-container" style="max-width: 500px">
+          <div id="slidesContainer"></div>
+
+          <button type="button" class="prev" data-slide="-1">❮</button>
+          <button type="button" class="next" data-slide="1">❯</button>
+
+          <div class="caption-container"></div>
+
+          <div class="slide-row" id="demoContainer"></div>
+        </div>
+      </div>
+      <div id="caption"></div>
+    </div>
+    <Footer />
+  
+  <script is:inline src="/assets/js/general.js"></script>
+  <script type="application/json" id="design-data" set:html={JSON.stringify({ POSTS: clientData.POSTS })}></script>
+  <script is:inline src="/assets/js/design.js"></script>
+</BaseLayout>

@@ -1,0 +1,418 @@
+---
+import '../styles/footer.css';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import { SITE } from '../lib/site';
+interface Props {
+  title: string;
+  description: string;
+  keywords?: string;
+  author?: string;
+  canonical: string;
+  ogType?: string;
+  ogTitle?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogImageWidth?: string;
+  ogImageHeight?: string;
+  ld?: Record<string, unknown>;
+  extraLd?: Record<string, unknown>[];
+  breadcrumbs?: { name: string; path: string }[];
+  css?: string[];
+  preloadImage?: string;
+  preloadImageSrcset?: string;
+  preloadImageSizes?: string;
+}
+
+const {
+  title,
+  description,
+  keywords,
+  author = 'Abdelrahman Bayoumi',
+  canonical,
+  ogType = 'website',
+  ogTitle = title,
+  ogImage = '/assets/images/og-image.png',
+  ogImageAlt,
+  ogImageWidth = '1280',
+  ogImageHeight = '640',
+  ld,
+  extraLd = [],
+  breadcrumbs,
+  css = ['general'],
+  preloadImage,
+  preloadImageSrcset,
+  preloadImageSizes
+} = Astro.props;
+
+const url = SITE + canonical;
+const image = SITE + ogImage;
+const breadcrumbLd = breadcrumbs && {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'أذكار', path: '/' }, ...breadcrumbs].map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.name,
+    item: SITE + b.path
+  }))
+};
+const extraScripts = [...extraLd, ...(breadcrumbLd ? [breadcrumbLd] : [])];
+---
+
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="author" content={author} />
+    {keywords && <meta name="keywords" content={keywords} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href={url} />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Azkar - أذكار" />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <link rel="apple-touch-icon" href={SITE + '/assets/images/apple-touch-icon.png'} />
+    <link rel="icon" type="image/svg" href="/assets/images/Logo - Circle.svg" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href={SITE + '/assets/images/favicon-32x32.png'}
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href={SITE + '/assets/images/favicon-16x16.png'}
+    />
+    <link rel="manifest" href="/site.webmanifest" />
+    {ogImageWidth && <meta property="og:image:width" content={ogImageWidth} />}
+    {ogImageHeight && <meta property="og:image:height" content={ogImageHeight} />}
+    <title>{title}</title>
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld, null, 2)} />}
+    {extraScripts.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+    {
+      preloadImage && (
+        <link
+          rel="preload"
+          as="image"
+          type="image/avif"
+          href={preloadImage}
+          imagesrcset={preloadImageSrcset}
+          imagesizes={preloadImageSizes}
+          fetchpriority="high"
+        />
+      )
+    }
+    <link
+      rel="preload"
+      href="/assets/fonts/cairo-v10-latin_arabic-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/cairo-v10-latin_arabic-700.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {css.map((name) => <link href={`/assets/css/${name}.css`} rel="stylesheet" />)}
+    <script is:inline>
+      /*
+        Google Analytics consent gate.
+
+        Nothing is sent to Google before the visitor chooses: gtag.js is not even
+        requested until there is a choice (or until we know the visitor is
+        outside the regions that require one).
+
+        Regions that require an explicit choice: the EU, the EEA (Iceland,
+        Liechtenstein, Norway), the United Kingdom and Switzerland. Google
+        resolves the visitor's region from the request, so the regional consent
+        defaults below deny storage there whatever this script decides; the
+        timezone check only decides whether to show the banner.
+
+        The banner is shown to visitors whose browser timezone belongs to one of
+        those countries. No request is made to find that out.
+      */
+      (function () {
+        var REGION = [
+          'AT',
+          'BE',
+          'BG',
+          'HR',
+          'CY',
+          'CZ',
+          'DK',
+          'EE',
+          'FI',
+          'FR',
+          'DE',
+          'GR',
+          'HU',
+          'IE',
+          'IT',
+          'LV',
+          'LT',
+          'LU',
+          'MT',
+          'NL',
+          'PL',
+          'PT',
+          'RO',
+          'SK',
+          'SI',
+          'ES',
+          'SE',
+          'IS',
+          'LI',
+          'NO',
+          'GB',
+          'CH'
+        ];
+
+        // Every zone of those countries, including their outermost regions.
+        // Crown dependencies, Gibraltar, Monaco, Andorra, San Marino and the
+        // Vatican are listed too: they sit inside the same legal area.
+        var ZONES = [
+          'Europe/Vienna',
+          'Europe/Brussels',
+          'Europe/Sofia',
+          'Asia/Nicosia',
+          'Asia/Famagusta',
+          'Europe/Prague',
+          'Europe/Copenhagen',
+          'Europe/Tallinn',
+          'Europe/Helsinki',
+          'Europe/Paris',
+          'Europe/Berlin',
+          'Europe/Busingen',
+          'Europe/Athens',
+          'Europe/Budapest',
+          'Europe/Dublin',
+          'Europe/Rome',
+          'Europe/Riga',
+          'Europe/Vilnius',
+          'Europe/Luxembourg',
+          'Europe/Malta',
+          'Europe/Amsterdam',
+          'Europe/Warsaw',
+          'Europe/Lisbon',
+          'Atlantic/Madeira',
+          'Atlantic/Azores',
+          'Europe/Bucharest',
+          'Europe/Bratislava',
+          'Europe/Ljubljana',
+          'Europe/Madrid',
+          'Africa/Ceuta',
+          'Atlantic/Canary',
+          'Europe/Stockholm',
+          'Atlantic/Reykjavik',
+          'Europe/Reykjavik',
+          'Europe/Vaduz',
+          'Europe/Oslo',
+          'Arctic/Longyearbyen',
+          'Europe/London',
+          'Europe/Belfast',
+          'Europe/Guernsey',
+          'Europe/Jersey',
+          'Europe/Isle_of_Man',
+          'Europe/Gibraltar',
+          'Europe/Zurich',
+          'Europe/Monaco',
+          'Europe/Andorra',
+          'Europe/San_Marino',
+          'Europe/Vatican',
+          'America/Cayenne',
+          'America/Martinique',
+          'America/Guadeloupe',
+          'America/St_Barthelemy',
+          'America/Marigot',
+          'Indian/Reunion',
+          'Indian/Mayotte'
+        ];
+
+        var KEY = 'azkar.consent';
+        var MEASUREMENT_ID = 'G-0E8NJQH92R';
+
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        // general.js calls gtag() from its event helpers, so it has to be global
+        // even when gtag.js never loads.
+        window.gtag = gtag;
+
+        function stored() {
+          try {
+            var data = JSON.parse(localStorage.getItem(KEY) || 'null');
+            return data && (data.choice === 'granted' || data.choice === 'denied')
+              ? data.choice
+              : null;
+          } catch (error) {
+            return null;
+          }
+        }
+
+        // Consent Mode keeps sending cookieless pings after a rejection, so the
+        // cookies are cleared and measurement is switched off outright.
+        function clearAnalyticsCookies() {
+          var names = [];
+          document.cookie.split(';').forEach(function (pair) {
+            var name = pair.split('=')[0].trim();
+            var ours =
+              name === '_ga' ||
+              name === '_gid' ||
+              name.indexOf('_ga_') === 0 ||
+              name.indexOf('_gat') === 0;
+            if (ours && names.indexOf(name) === -1) names.push(name);
+          });
+          if (!names.length) return;
+          var host = location.hostname;
+          var domains = ['', host, '.' + host];
+          var parts = host.split('.');
+          if (parts.length > 2) domains.push('.' + parts.slice(-2).join('.'));
+          names.forEach(function (name) {
+            domains.forEach(function (domain) {
+              var suffix = '; path=/; SameSite=Lax' + (domain ? '; domain=' + domain : '');
+              document.cookie = name + '=; Max-Age=0' + suffix;
+              document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT' + suffix;
+            });
+          });
+        }
+
+        function save(choice) {
+          try {
+            localStorage.setItem(KEY, JSON.stringify({ v: 1, choice: choice, ts: Date.now() }));
+          } catch (error) {
+            // Private mode or storage disabled: the choice still holds for this page.
+          }
+        }
+
+        var zone = '';
+        try {
+          zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        } catch (error) {
+          zone = '';
+        }
+
+        var inRegion = ZONES.indexOf(zone) !== -1;
+        var choice = stored();
+        var started = false;
+
+        gtag('consent', 'default', {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+          region: REGION,
+          wait_for_update: 500
+        });
+        gtag('consent', 'default', {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'granted'
+        });
+
+        function start() {
+          if (started) return;
+          started = true;
+          var script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
+          document.head.appendChild(script);
+          gtag('js', new Date());
+          gtag('config', MEASUREMENT_ID);
+        }
+
+        if (choice === 'granted') {
+          gtag('consent', 'update', { analytics_storage: 'granted' });
+          start();
+        } else if (!choice && !inRegion) {
+          // Outside the regions that need a choice: measured normally, no banner.
+          start();
+        }
+
+        window.azkarConsent = {
+          inRegion: inRegion,
+          timeZone: zone,
+          choice: choice,
+          needsBanner: inRegion && !choice,
+          decide: function (next) {
+            save(next);
+            window.azkarConsent.choice = next;
+            window.azkarConsent.needsBanner = false;
+            if (next === 'granted') {
+              window['ga-disable-' + MEASUREMENT_ID] = false;
+              gtag('consent', 'update', { analytics_storage: 'granted' });
+              start();
+            } else {
+              window['ga-disable-' + MEASUREMENT_ID] = true;
+              gtag('consent', 'update', { analytics_storage: 'denied' });
+              clearAnalyticsCookies();
+            }
+            if (window.azkarConsent.onChange) window.azkarConsent.onChange();
+          }
+        };
+
+        // The banner and the footer link that reopens it. This lives here rather
+        // than in the banner component because the Content-Security-Policy only
+        // allows the inline scripts it can hash, and this one it does.
+        function wireBanner() {
+          var box = document.getElementById('consent');
+          var settings = document.getElementById('consent-settings');
+          if (!box) return;
+
+          function show(force) {
+            box.hidden = !(force || window.azkarConsent.needsBanner);
+          }
+
+          document.getElementById('consent-accept').addEventListener('click', function () {
+            window.azkarConsent.decide('granted');
+          });
+          document.getElementById('consent-reject').addEventListener('click', function () {
+            window.azkarConsent.decide('denied');
+          });
+
+          if (settings) {
+            settings.hidden = false;
+            settings.addEventListener('click', function () {
+              show(true);
+            });
+          }
+
+          window.azkarConsent.onChange = function () {
+            show(false);
+          };
+
+          show(false);
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', wireBanner);
+        } else {
+          wireBanner();
+        }
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+
+  <body id="top">
+    <slot />
+    <ConsentBanner />
+  </body>
+</html>

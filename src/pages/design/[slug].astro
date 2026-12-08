@@ -1,0 +1,158 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DesignImage from '../../components/DesignImage.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE } from '../../lib/site';
+import { imageSize } from '../../lib/imageSize';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { page, blocks, plain } = article.data;
+// articles.json declares 256x256 for the two older pages, but the files are
+// 540x540. Read the real size so the share card is not described wrongly.
+const ogSize = await imageSize(page.ogImage);
+// The first article image is the largest thing on the page, so it is preloaded
+// with the same candidate list the <picture> offers; otherwise the preload
+// would pull the full square while the element asks for a smaller one.
+const firstImage = blocks.find((block) => block.imgURL);
+const preloadImageSizes = '(min-width: 440px) 400px, calc(100vw - 40px)';
+const firstImageSrc = firstImage ? `${article.data.url}${firstImage.imgURL}` : undefined;
+const firstImageWidth = firstImageSrc ? (await imageSize(firstImageSrc)).width : 0;
+const firstImageBase = firstImageSrc ? firstImageSrc.replace(/\.jpg$/, '') : '';
+const preloadWidths = [480, 720, firstImageWidth]
+  .filter((w) => w <= firstImageWidth)
+  .filter((w, i, all) => all.indexOf(w) === i);
+const preloadImage = firstImageSrc ? `${firstImageBase}-480.avif` : undefined;
+const preloadImageSrcset = preloadWidths
+  .map((w) => `${firstImageBase}${w === firstImageWidth ? '' : `-${w}`}.avif ${w}w`)
+  .join(', ');
+// The image div is parsed before the <picture> inside it, so on a slow
+// connection it is a few pixels tall until the image markup arrives and then
+// grows to 400px, pushing every block below it down. Reserving the image's own
+// ratio on the div makes its height final from the first frame.
+const imageRatios = new Map<number, string>();
+for (const [i, block] of blocks.entries()) {
+  if (!block.imgURL) continue;
+  const { width, height } = await imageSize(`${article.data.url}${block.imgURL}`);
+  imageRatios.set(i, `${width} / ${height}`);
+}
+const highlight = (block: (typeof blocks)[number]) =>
+  block.quote && block.highlighted
+    ? block.quote.replace(
+        block.highlighted,
+        `<span class="highlight-quote">${block.highlighted}</span>`
+      )
+    : block.quote;
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  keywords={page.keywords}
+  author={page.author}
+  canonical={article.data.url}
+  ogType="article"
+  ogTitle={page.ogTitle}
+  ogImage={page.ogImage}
+  ogImageAlt={page.ogImageAlt}
+  ogImageWidth={String(ogSize.width)}
+  ogImageHeight={String(ogSize.height)}
+  ld={page.ld}
+  breadcrumbs={[{ name: 'تصميمات', path: '/design/' }, { name: page.heading, path: article.data.url }]}
+  extraLd={[
+    {
+      '@context': 'https://schema.org',
+      '@graph': blocks
+        .filter((b) => b.imgURL)
+        .map((b) => ({
+          '@type': 'ImageObject',
+          contentUrl: `${SITE}${article.data.url}${b.imgURL}`,
+          caption: b.imgALT,
+          inLanguage: 'ar'
+        }))
+    }
+  ]}
+  css={['general', 'page', 'design']}
+  preloadImage={preloadImage}
+  preloadImageSrcset={preloadImageSrcset}
+  preloadImageSizes={preloadImageSizes}
+>
+  <Navbar variant="article" />
+  <header>
+    <h1>{page.heading}</h1>
+    {
+      page.headerExtra && (
+        <p dir="rtl">
+          {page.headerExtra.text} <br />⬇️<a
+            href={page.headerExtra.href}
+            target="_blank"
+            style="color: #fff">{page.headerExtra.linkText}</a
+          >⬇️
+        </p>
+      )
+    }
+  </header>
+  <main dir="auto">
+    {
+      blocks.map((block, i) => (
+        <div class="article-block" style={plain ? 'border:none' : undefined}>
+          {block.title && <h2 dir="auto">📌 {block.title}</h2>}
+          {block.quote && (
+            <div class="quote-box">
+              <p class="quote" set:html={highlight(block)} />
+              {block.quoteSource && (
+                <a class="quote-source" href={block.quoteSource} target="_blank">
+                  المصدر
+                </a>
+              )}
+            </div>
+          )}
+          {block.imgURL && (
+            <div class="article-img-box" style={`aspect-ratio: ${imageRatios.get(i)}`}>
+              {plain ? (
+                <DesignImage
+                  class="article-img"
+                  src={`${article.data.url}${block.imgURL}`}
+                  alt={block.imgALT}
+                  sizes="(min-width: 440px) 400px, calc(100vw - 40px)"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                />
+              ) : (
+                <DesignImage
+                  class="article-img opacity-hover"
+                  src={`${article.data.url}${block.imgURL}`}
+                  alt={block.imgALT}
+                  data-hq={block.imageHighQualityURL}
+                  sizes="(min-width: 440px) 400px, calc(100vw - 40px)"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      ))
+    }
+  </main>
+  <Footer />
+  {
+    !plain && (
+      <div id="modal" class="modal">
+        <span id="closeModelButton" class="close">
+          &times;
+        </span>
+        <img class="modal-content" id="modalImg" style="max-width: 450px" />
+        <div id="caption" />
+      </div>
+    )
+  }
+  <script is:inline src="/assets/js/general.js"></script>
+  {!plain && <script is:inline src="/assets/js/article.js"></script>}
+</BaseLayout>
