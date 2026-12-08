@@ -8,16 +8,16 @@ jobs:
     if: '${{ github.event.pull_request.head.repo.full_name == github.repository }}'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       # The oxipng cache is keyed by the PNG's own content hash, so a partial
       # restore is always safe: a run that changes one image keeps the rest.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .cache/png
           key: png-v2-${{ hashFiles('public/design/images/**/*.png', 'scripts/optimize-png.mjs', 'scripts/lib/png-cache.mjs') }}
@@ -28,7 +28,7 @@ jobs:
       # source, and a restored cache carries the mtimes it was saved with, so
       # the step below marks them fresh. This entry is an exact source match
       # only: a partial restore could hand back a variant of an older image.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             public/design/**/*.avif
