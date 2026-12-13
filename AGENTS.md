@@ -25,6 +25,7 @@ This repository is the **official static landing page and documentation site** f
 - **Quality & Testing**: ESLint, Prettier (`prettier-plugin-astro`), Astro typecheck (`astro check`), Playwright E2E (`tests/`), and Lighthouse CI (`lighthouserc.json`).
 
 ### Key Directories:
+
 - `src/`: Astro pages (`pages/`), shared layouts (`layouts/`), components (`components/`), content/data (`data/`, `content.config.ts`), helpers (`lib/`), and styles (`styles/`).
 - `public/`: Static assets copied as-is (designs, fonts, audio, images, `robots.txt`, `llms.txt`).
 - `scripts/`: Node.js build, optimization, CSP, and QA scripts.
